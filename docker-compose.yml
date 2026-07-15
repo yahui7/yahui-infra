@@ -1,0 +1,122 @@
+# ============================================================
+# Yahui 金融数据产品矩阵 — Docker Compose 编排
+# ============================================================
+# 项目仓库: github.com/yahui7/yahui-infra
+# 用法:
+#   VM 阶段:  docker compose up -d
+#   VPS 阶段: docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
+# ============================================================
+
+services:
+  # ========== Nginx 反向代理 ==========
+  nginx:
+    image: nginx:alpine
+    container_name: yahui-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ../financial-data-portfolio:/usr/share/nginx/html:ro
+    depends_on:
+      data-generator:    { condition: service_started }
+      data-quality-tool: { condition: service_started }
+      aml-assessment:    { condition: service_started }
+      report-generator:  { condition: service_started }
+      ai-data-diagnosis: { condition: service_started }
+      bcm-system:        { condition: service_started }
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+  # ========== 工具类应用 ==========
+
+  # 金融数据生成器 — 端口 8001
+  data-generator:
+    build: ../data-generator
+    container_name: yahui-generator
+    ports:
+      - "8001:8001"
+    volumes:
+      - generator-data:/app/data
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+  # 数据质量智能检测 — 端口 8002
+  data-quality-tool:
+    build: ../data-quality-tool
+    container_name: yahui-quality
+    ports:
+      - "8002:8002"
+    volumes:
+      - quality-data:/app/data
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+  # 通用报告生成器 — 端口 8006
+  report-generator:
+    build: ../report-generator
+    container_name: yahui-report
+    ports:
+      - "8006:8006"
+    volumes:
+      - report-data:/app/data
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+  # AI 就绪度诊断 — 端口 8007
+  ai-data-diagnosis:
+    build: ../ai-data-diagnosis
+    container_name: yahui-diagnosis
+    ports:
+      - "8007:8007"
+    volumes:
+      - diagnosis-data:/app/data
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+  # ========== 业务系统类应用 ==========
+
+  # 洗钱风险评估系统 — 端口 8003
+  aml-assessment:
+    build: ../aml-assessment
+    container_name: yahui-aml
+    ports:
+      - "8003:8003"
+    volumes:
+      - aml-data:/app/data
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+  # BCM 业务连续性管理系统 — 端口 8008
+  bcm-system:
+    build: ../bcm-system
+    container_name: yahui-bcm
+    ports:
+      - "8008:8008"
+    volumes:
+      - bcm-data:/app/data
+    networks:
+      - yahui-net
+    restart: unless-stopped
+
+# ========== 数据卷（SQLite 持久化） ==========
+volumes:
+  generator-data:
+  quality-data:
+  report-data:
+  diagnosis-data:
+  aml-data:
+  bcm-data:
+
+# ========== 内部网络 ==========
+networks:
+  yahui-net:
+    driver: bridge

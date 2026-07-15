@@ -1,0 +1,13 @@
+# ============================================================
+# VPS 覆盖配置 — 不暴露应用端口，全部走 Nginx 子域名路由
+# ============================================================
+# 用法: docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
+# ============================================================
+
+services:
+  data-generator:     { ports: [] }
+  data-quality-tool:  { ports: [] }
+  report-generator:   { ports: [] }
+  ai-data-diagnosis:  { ports: [] }
+  aml-assessment:     { ports: [] }
+  bcm-system:         { ports: [] }

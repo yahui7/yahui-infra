@@ -1,0 +1,15 @@
+# 忽略同级应用目录（它们有各自的 Git 仓库）
+../data-generator/
+../data-quality-tool/
+../aml-assessment/
+../report-generator/
+../ai-data-diagnosis/
+../bcm-system/
+../financial-data-portfolio/
+
+# Nginx SSL 证书
+nginx/ssl/*
+!nginx/ssl/.gitkeep
+
+# 备份文件
+../backups/
